@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CGUMED Web Portfolio</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Generator Lib -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="mesh-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <main id="app-container">
+        <!-- Login View -->
+        <section id="login-view" class="view active-view glass-panel">
+            <div class="login-header">
+                <i class="fa-solid fa-staff-snake fa-4x" style="color: var(--accent);"></i>
+                <h1 style="margin-top: 15px;">CGUMED <span style="font-weight: 300;">Web</span></h1>
+                <p>長庚醫學系 學習歷程系統</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" placeholder="學號或登入帳號" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="登入密碼" value="1234" required>
+                </div>
+                <button type="submit" id="login-btn" class="btn-primary" disabled>初始化雲端連線中...</button>
+            </form>
+        </section>
+
+        <!-- Main Dashboard View -->
+        <section id="main-view" class="view">
+            <header class="app-header glass-panel">
+                <h2 id="header-title">個人歷程</h2>
+                <button id="logout-btn" class="icon-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+            </header>
+
+            <div class="content-scroll-area">
+                <!-- Tab 1: 個人歷程 -->
+                <div id="tab-portfolio" class="tab-pane active-tab">
+                    <div class="filter-bar">
+                        <button class="filter-chip active" data-cat="全部">全部顯示</button>
+                        <button class="filter-chip" data-cat="學業">學業</button>
+                        <button class="filter-chip" data-cat="活動">活動</button>
+                        <button class="filter-chip" data-cat="幹部">幹部</button>
+                    </div>
+                    <div id="portfolio-list" class="card-list"></div>
+                </div>
+
+                <!-- Tab 2: 系上資源 -->
+                <div id="tab-resources" class="tab-pane hidden">
+                    <div class="input-group" style="margin-bottom: 20px;">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="resource-search" placeholder="搜尋活動資源...">
+                    </div>
+                    
+                    <h3 class="section-title"><i class="fa-solid fa-globe"></i> 全系公開資料庫</h3>
+                    <div id="public-resources-list" class="card-list"></div>
+                    
+                    <h3 class="section-title" style="margin-top: 30px;"><i class="fa-solid fa-lock-open"></i> 您專屬解鎖的私密資料庫</h3>
+                    <div id="private-resources-list" class="card-list"></div>
+                </div>
+
+                <!-- Tab 3: 發起活動 -->
+                <div id="tab-initiate" class="tab-pane hidden">
+                    <form id="initiate-form" class="glass-panel form-panel">
+                        <h3 class="form-title" style="color: var(--accent);">設計活動資訊</h3>
+                        <input type="text" id="act-name" placeholder="活動名稱 (例如：衛教營)" required>
+                        <input type="text" id="act-host" placeholder="舉辦單位 (例如：系學會)" required>
+                        <input type="text" id="act-location" placeholder="活動地點">
+                        <input type="datetime-local" id="act-time" style="color-scheme: dark;" required>
+                        <label class="toggle-row" style="margin-top: 10px;">
+                            <span>紀錄自動公開至全系</span>
+                            <div class="switch">
+                                <input type="checkbox" id="act-public" checked>
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                        <button type="submit" class="btn-primary">生成二維碼與連結</button>
+                    </form>
+
+                    <div id="qr-result-box" class="glass-panel hidden" style="margin-top: 20px; padding: 20px; text-align:center;">
+                        <div style="background: white; padding: 15px; border-radius: 12px; display:inline-block; margin-bottom: 10px;">
+                            <canvas id="qrcode-canvas"></canvas>
+                        </div>
+                        <p class="qr-url-text" id="qr-url-display" style="font-size: 0.7rem; color: gray; word-break: break-all; margin-bottom: 15px;"></p>
+                        <button id="test-deeplink-btn" class="btn-secondary" style="width: 100%;">模擬掃碼跳轉</button>
+                    </div>
+                </div>
+
+                <!-- Tab 4: 主辦成果 -->
+                <div id="tab-dashboard" class="tab-pane hidden">
+                    <h3 class="section-title">活動結案教材上傳</h3>
+                    <div id="my-activities-list" class="card-list"></div>
+
+                    <h3 class="section-title" style="margin-top: 30px;">參加者審核授權解鎖區</h3>
+                    <div id="my-attendees-list" class="card-list"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="bottom-nav glass-panel">
+                <button class="nav-item active" data-target="tab-portfolio" data-title="個人歷程">
+                    <i class="fa-solid fa-list-check"></i><span>歷程</span>
+                </button>
+                <button class="nav-item" data-target="tab-resources" data-title="系上資源">
+                    <i class="fa-solid fa-book-medical"></i><span>資源庫</span>
+                </button>
+                <button class="nav-item" data-target="tab-initiate" data-title="發起活動">
+                    <i class="fa-solid fa-calendar-plus"></i><span>發起</span>
+                </button>
+                <button class="nav-item" data-target="tab-dashboard" data-title="主辦結案">
+                    <i class="fa-solid fa-user-shield"></i><span>主辦方</span>
+                </button>
+            </nav>
+        </section>
+        
+        <!-- Check-In Modal -->
+        <div id="checkin-modal" class="modal-overlay hidden">
+            <div class="modal-content glass-panel">
+                <button id="close-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+                <h2 style="margin-bottom: 20px; color: var(--accent);">活動掃碼簽到</h2>
+                <div style="margin-bottom: 20px; font-size: 0.9em;">
+                    <p><strong>活動名稱：</strong><span id="checkin-act-name"></span></p>
+                    <p><strong>主辦單位：</strong><span id="checkin-act-host"></span></p>
+                </div>
+                <form id="checkin-form" style="display: flex; flex-direction: column; gap: 10px;">
+                    <input type="text" id="checkin-id" placeholder="參加者學號 (必填)" required>
+                    <input type="text" id="checkin-name" placeholder="參加者姓名 (必填)" required>
+                    <input type="text" id="checkin-dept" placeholder="系級">
+                    <textarea id="checkin-reflection" rows="3" placeholder="參加心得與反思 (必填)" required></textarea>
+                    <button type="submit" class="btn-primary" style="margin-top: 10px;">送出並匯入</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
